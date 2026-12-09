@@ -408,7 +408,7 @@
       shortfallText.textContent = '只有 1 道符合条件，直接给你这道，不用转了。';
       addShortfallAction('就吃这道', 'btn btn-secondary', proceed);
       countNext.disabled = true;
-      countNext.textContent = '继续 · 转盘上放 1 道';
+      countNext.textContent = isAll ? '继续 · 全部 1 道' : '继续 · 转盘上放 1 道';
       return;
     }
 
