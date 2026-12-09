@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>吃什么</title>
+  <meta name="description" content="一个安静的转盘，帮你决定今天吃什么。湖南日常的粉面饭点。">
+  <meta name="theme-color" content="#FBFAF8">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="吃什么">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <button class="icon-btn" id="backBtn" type="button" aria-label="返回上一步" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5.5 8.5 12l6.5 6.5"/></svg>
+      </button>
+      <span class="steps" id="stepIndicator">01 / 03</span>
+      <button class="icon-btn sound" id="soundBtn" type="button" aria-label="关闭提示音" aria-pressed="true" hidden>
+        <svg class="icon-on" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 9.5h3L12 5.5v13L7 14.5H4z"/>
+          <path d="M16 9c1.1 1 1.1 5 0 6"/>
+          <path d="M18.7 6.8c2.1 2.2 2.1 8.2 0 10.4"/>
+        </svg>
+        <svg class="icon-off" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 9.5h3L12 5.5v13L7 14.5H4z"/>
+          <path d="M16.5 9.5l5 5M21.5 9.5l-5 5"/>
+        </svg>
+      </button>
+    </header>
+
+    <main>
+      <!-- 01 分类 -->
+      <section class="screen" id="screen-categories" data-screen="categories" aria-labelledby="h-categories">
+        <p class="eyebrow">湖南 · 日常一餐</p>
+        <h1 id="h-categories" tabindex="-1">今天想吃什么？</h1>
+        <p class="note" id="newRoundNote" hidden>修改偏好会开始新的一轮。</p>
+
+        <div class="list-tools">
+          <button class="mini" id="allBtn" type="button" aria-pressed="false">全部</button>
+          <span class="tool-dot" aria-hidden="true">·</span>
+          <button class="mini" id="clearBtn" type="button">清空</button>
+          <span class="sel-count" id="selCount">已选 0 类</span>
+        </div>
+
+        <div class="cat-list" id="catList" role="group" aria-label="菜品分类"></div>
+
+        <div class="resume" id="resume" hidden>
+          <span class="resume-text" id="resumeText"></span>
+          <button class="mini resume-btn" id="resumeBtn" type="button">接着上次</button>
+        </div>
+
+        <div class="bar">
+          <button class="btn btn-primary" id="catNext" type="button" disabled>继续</button>
+        </div>
+      </section>
+
+      <!-- 02 辣度与忌口 -->
+      <section class="screen" id="screen-spice" data-screen="spice" aria-labelledby="h-spice" hidden>
+        <p class="eyebrow">口味</p>
+        <h1 id="h-spice" tabindex="-1">有什么讲究吗？</h1>
+
+        <div class="pref-section">
+          <h2 class="section-label">辣度</h2>
+          <div class="spice-grid" id="spiceSeg" role="radiogroup" aria-label="辣度">
+            <button class="card spice-card" type="button" role="radio" aria-checked="false" aria-label="不辣，一点辣都不要" data-spice="none">
+              <span class="spice-scale" style="--fill:0%" aria-hidden="true"><i></i></span>
+              <span class="spice-name">不辣</span>
+              <span class="spice-desc">一点辣都不要</span>
+            </button>
+            <button class="card spice-card" type="button" role="radio" aria-checked="false" aria-label="微辣，略带辣味" data-spice="mild">
+              <span class="spice-scale" style="--fill:25%" aria-hidden="true"><i></i></span>
+              <span class="spice-name">微辣</span>
+              <span class="spice-desc">略带辣味</span>
+            </button>
+            <button class="card spice-card" type="button" role="radio" aria-checked="false" aria-label="中辣，正常湖南辣" data-spice="medium">
+              <span class="spice-scale" style="--fill:55%" aria-hidden="true"><i></i></span>
+              <span class="spice-name">中辣</span>
+              <span class="spice-desc">正常湖南辣</span>
+            </button>
+            <button class="card spice-card" type="button" role="radio" aria-checked="false" aria-label="重辣，能吃辣的" data-spice="hot">
+              <span class="spice-scale" style="--fill:100%" aria-hidden="true"><i></i></span>
+              <span class="spice-name">重辣</span>
+              <span class="spice-desc">能吃辣的</span>
+            </button>
+            <button class="card spice-card spice-card--wide is-on" type="button" role="radio" aria-checked="true" aria-label="随意，都可以" data-spice="any">
+              <span class="spice-scale is-dashed" aria-hidden="true"><i></i></span>
+              <span class="spice-name">随意</span>
+              <span class="spice-desc">都可以</span>
+            </button>
+          </div>
+        </div>
+
+        <button class="card veg-card" id="vegBtn" type="button" aria-pressed="false">
+          <span class="veg-title">只吃素</span>
+          <span class="veg-desc">不含肉、禽、海鲜、内脏，鸡蛋可以</span>
+        </button>
+
+        <div class="pref-section">
+          <h2 class="section-label">不要这些</h2>
+          <div class="restrict-grid" id="restrictChips" role="group" aria-label="不要这些"></div>
+          <p class="hard-note">以上都是硬性排除，不会为了凑数放宽。</p>
+        </div>
+
+        <div class="bar bar--prefs">
+          <button class="btn btn-primary" id="spiceNext" type="button">继续</button>
+          <button class="link-btn" id="skipBtn" type="button">没有，直接继续</button>
+        </div>
+      </section>
+
+      <!-- 03 数量 -->
+      <section class="screen" id="screen-count" data-screen="count" aria-labelledby="h-count" hidden>
+        <p class="eyebrow">转盘</p>
+        <h1 id="h-count" tabindex="-1">转盘上放几道？</h1>
+
+        <div class="count-hero">
+          <input class="count-big count-input" id="countNum" type="number" min="1" step="1" value="8" inputmode="numeric" aria-label="转盘上的菜品数量">
+          <span class="count-unit">道</span>
+        </div>
+
+        <div class="range-wrap">
+          <input class="range" type="range" id="countRange" min="4" max="4" step="1" value="4" aria-label="转盘上的菜品数量">
+          <div class="range-scale" aria-hidden="true"><span>4</span><span id="countMaxLabel">4</span></div>
+        </div>
+
+        <div class="quick-grid" id="quickCounts">
+          <button class="card quick-card" type="button" data-count="8"><span class="quick-num">8</span><span class="quick-unit">道</span></button>
+          <button class="card quick-card" type="button" data-count="12"><span class="quick-num">12</span><span class="quick-unit">道</span></button>
+          <button class="card quick-card" type="button" data-count="20"><span class="quick-num">20</span><span class="quick-unit">道</span></button>
+          <button class="card quick-card" type="button" data-count="30"><span class="quick-num">30</span><span class="quick-unit">道</span></button>
+          <button class="card quick-card" type="button" data-count="50"><span class="quick-num">50</span><span class="quick-unit">道</span></button>
+          <button class="card quick-card" type="button" data-count="all"><span class="quick-num" id="quickAllNum">0</span><span class="quick-unit">道 · 全部</span></button>
+        </div>
+
+        <p class="eligible" id="eligibleLine">符合条件的有 <b id="eligibleNum">0</b> 道</p>
+
+        <div class="notice card" id="shortfall" hidden>
+          <p class="notice-text" id="shortfallText"></p>
+          <div class="notice-actions" id="shortfallActions"></div>
+        </div>
+
+        <div class="bar">
+          <button class="btn btn-primary" id="countNext" type="button">继续</button>
+        </div>
+      </section>
+
+      <!-- 04 转盘 -->
+      <section class="screen" id="screen-wheel" data-screen="wheel" aria-labelledby="h-wheel" hidden>
+        <div class="wheel-head">
+          <p class="eyebrow" id="wheelRound">第 1 轮</p>
+          <p class="eyebrow" id="wheelTotal">8 道候选</p>
+        </div>
+        <h1 class="sr-only" id="h-wheel" tabindex="-1">转盘</h1>
+        <p class="live-name" id="liveName" hidden></p>
+
+        <div class="wheel-wrap">
+          <canvas id="wheelCanvas" aria-hidden="true"></canvas>
+          <button class="hub" id="spinBtn" type="button" aria-label="开始转动转盘">转</button>
+        </div>
+
+        <p class="hint" id="wheelHint">点中间的「转」开始</p>
+
+        <div class="candidates">
+          <button class="cand-toggle" id="candToggle" type="button" aria-expanded="false" aria-controls="candPanel">
+            <span>候选 <b id="candCount">8</b></span>
+            <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5 12 15l6-5.5"/></svg>
+          </button>
+          <div class="cand-panel" id="candPanel" hidden>
+            <ul id="candList"></ul>
+          </div>
+        </div>
+
+        <button class="link-btn wheel-edit" id="wheelEdit" type="button">改偏好</button>
+      </section>
+
+      <!-- 05 结果 -->
+      <section class="screen result" id="screen-result" data-screen="result" aria-labelledby="resultName" hidden>
+        <p class="eyebrow">今天吃</p>
+        <h1 class="result-name" id="resultName" tabindex="-1"></h1>
+        <p class="result-desc" id="resultDesc"></p>
+        <div class="tags" id="resultTags"></div>
+
+        <div class="bar">
+          <button class="btn btn-primary" id="confirmBtn" type="button">就吃这个</button>
+          <button class="btn btn-secondary" id="againBtn" type="button">再来一次</button>
+          <button class="link-btn" id="editPrefsBtn" type="button">改偏好</button>
+        </div>
+      </section>
+
+      <!-- 确认 -->
+      <section class="screen confirm" id="screen-confirm" data-screen="confirm" aria-labelledby="confirmName" hidden>
+        <p class="eyebrow">就它了</p>
+        <h1 class="confirm-name" id="confirmName" tabindex="-1"></h1>
+        <svg class="reveal-line" viewBox="0 0 220 6" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M2 3.5H218"></path>
+        </svg>
+        <p class="confirm-note">已记进「上次的选择」</p>
+
+        <div class="bar">
+          <button class="btn btn-secondary" id="restartBtn" type="button">重新开始</button>
+        </div>
+      </section>
+
+      <!-- 都转完了 -->
+      <section class="screen" id="screen-exhausted" data-screen="exhausted" aria-labelledby="h-exhausted" hidden>
+        <p class="eyebrow">这一轮</p>
+        <h1 id="h-exhausted" tabindex="-1">都转完了</h1>
+        <div class="notice card exhausted-note">
+          <p class="lede" id="exhaustedText">这一轮的菜都看过了，没有一道想吃？</p>
+        </div>
+
+        <div class="bar">
+          <button class="btn btn-primary" id="regenBtn" type="button">重新生成一批</button>
+          <button class="btn btn-secondary" id="exEdit" type="button">改偏好</button>
+          <button class="link-btn" id="exRestart" type="button">重新开始</button>
+        </div>
+      </section>
+
+      <!-- 只剩一道 -->
+      <section class="screen" id="screen-lastone" data-screen="lastone" aria-labelledby="lastName" hidden>
+        <p class="eyebrow">只剩一道</p>
+        <h1 id="lastName" tabindex="-1"></h1>
+        <p class="lede">就不用转了。</p>
+
+        <div class="bar">
+          <button class="btn btn-primary" id="lastConfirm" type="button">就吃这个</button>
+          <button class="btn btn-secondary" id="lastRegen" type="button">重新生成一批</button>
+          <button class="link-btn" id="lastEdit" type="button">改偏好</button>
+        </div>
+      </section>
+
+      <p class="sr-only" id="live" aria-live="polite"></p>
+    </main>
+  </div>
+
+  <noscript>
+    <p class="noscript">这个转盘需要 JavaScript 才能转动。</p>
+  </noscript>
+
+  <script src="foods.js"></script>
+  <script src="filter.js"></script>
+  <script src="wheel.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
+

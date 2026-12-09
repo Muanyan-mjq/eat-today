@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="吃什么">
+  <rect width="512" height="512" fill="#FBFAF8"/>
+  <circle cx="256" cy="256" r="190" fill="#FFFFFF" stroke="#1A1A1A" stroke-opacity="0.72" stroke-width="4"/>
+  <circle cx="256" cy="256" r="176" fill="none" stroke="#1A1A1A" stroke-opacity="0.2" stroke-width="2"/>
+  <g stroke="#1A1A1A" stroke-opacity="0.2" stroke-width="2">
+    <path d="M256 70v13M256 429v13M70 256h13M429 256h13"/>
+    <path d="M124 124l9 9M379 379l9 9M388 124l-9 9M133 379l-9 9"/>
+    <path d="M169 90l6 12M343 410l6 12M422 169l-12 6M90 343l12 6"/>
+    <path d="M90 169l12 6M422 343l-12 6M169 422l6-12M343 90l6-12"/>
+  </g>
+  <g stroke="#1A1A1A" stroke-opacity="0.42" stroke-width="2.4">
+    <path d="M256 256V66M256 256v190M256 256H66M256 256h190"/>
+    <path d="M256 256L390 122M256 256l134 134M256 256l-134 134M256 256l-134-134"/>
+  </g>
+  <circle cx="256" cy="256" r="56" fill="#FBFAF8" stroke="#1A1A1A" stroke-opacity="0.7" stroke-width="3"/>
+  <path d="M256 84l-21 44h42z" fill="#C8372D"/>
+</svg>

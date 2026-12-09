@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>吃什么 · 自检</title>
+<style>
+  :root { --ink:#1A1A1A; --muted:#6E6862; --line:#E7E2DA; --accent:#C8372D; --bg:#FBFAF8; }
+  * { box-sizing:border-box; }
+  body {
+    margin:0; padding:40px 24px 80px; background:var(--bg); color:var(--ink);
+    font-family:"Cormorant Garamond", Georgia, "Songti SC", "STSong", "SimSun", serif;
+    line-height:1.65;
+  }
+  main { max-width:720px; margin:0 auto; }
+  h1 { font-size:30px; font-weight:500; margin:0 0 6px; }
+  .sub { color:var(--muted); font-size:13px; margin:0 0 28px; }
+  .summary { font-size:14px; margin:18px 0 10px; letter-spacing:.04em; }
+  .summary b { font-weight:600; }
+  ol { list-style:none; padding:0; margin:0; border-top:1px solid var(--line); }
+  li { display:grid; grid-template-columns:64px 1fr; gap:12px; padding:11px 0; border-bottom:1px solid var(--line); font-size:14px; }
+  .state { font-size:10px; letter-spacing:.18em; color:var(--muted); padding-top:3px; }
+  .pass .state { color:#3C6B47; }
+  .fail .state { color:var(--accent); }
+  .detail { color:var(--muted); font-size:12.5px; margin-top:2px; }
+  .fail .detail { color:var(--accent); }
+  .bar-note { margin-top:30px; font-size:12px; color:var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>自检</h1>
+  <p class="sub">筛选规则、数据库完整性、素食一致性、冗余忌口与转盘落点算法。</p>
+  <p class="summary" id="summary">运行中…</p>
+  <ol id="results"></ol>
+  <p class="bar-note">这个页面只做检查，不写入任何数据。</p>
+</main>
+
+<script src="foods.js"></script>
+<script src="filter.js"></script>
+<script src="wheel.js"></script>
+<script>
+(function () {
+  'use strict';
+  var out = [];
+  var db = window.FOODS || [];
+
+  var base = window.Filter.selfTest(db);
+  base.forEach(function (r) { out.push(r); });
+
+  function check(name, fn) {
+    try {
+      var r = fn();
+      out.push({ name: name, pass: r === true, detail: r === true ? '' : String(r || '断言失败') });
+    } catch (e) {
+      out.push({ name: name, pass: false, detail: e.message });
+    }
+  }
+
+  var M = window.WheelMath;
+
+  check('落点算法：停下的扇形就是选中的那道', function () {
+    for (var t = 0; t < 600; t++) {
+      var n = 4 + Math.floor(Math.random() * 97);
+      var index = Math.floor(Math.random() * n);
+      var seg = Math.PI * 2 / n;
+      var jitter = (Math.random() * 2 - 1) * 0.32 * seg;
+      var turns = 4 + Math.floor(Math.random() * 3);
+      var from = Math.random() * Math.PI * 2;
+      var to = M.targetRotation(from, index, n, jitter, turns);
+      var landed = M.pointerIndex(to, n);
+      if (landed !== index) return 'n=' + n + ' 选了 ' + index + ' 停在 ' + landed;
+      if (to <= from) return '转角没有向前';
+    }
+    return true;
+  });
+
+  check('pointerIndex 覆盖每一段且不越界', function () {
+    var n = 7;
+    var seen = {};
+    for (var k = 0; k < 700; k++) {
+      var rot = k / 700 * Math.PI * 2;
+      var i = M.pointerIndex(rot, n);
+      if (i < 0 || i >= n) return '越界：' + i;
+      seen[i] = true;
+    }
+    return Object.keys(seen).length === n || '有扇形永远指不到';
+  });
+
+  check('速度曲线单调递增，首尾为 0 / 1', function () {
+    var p = M.createProfile(360);
+    if (p[0] !== 0) return '起点不是 0';
+    if (Math.abs(p[p.length - 1] - 1) > 1e-9) return '终点不是 1';
+    for (var i = 1; i < p.length; i++) {
+      if (p[i] < p[i - 1] - 1e-12) return '进度倒退于 ' + i;
+    }
+    return true;
+  });
+
+  check('随机编号落在合法区间', function () {
+    var n = 13;
+    for (var i = 0; i < 500; i++) {
+      var r = window.Filter.randomIndex(n, Math.random);
+      if (r < 0 || r >= n) return '越界：' + r;
+    }
+    return true;
+  });
+
+  check('数据库的实际分布足够宽', function () {
+    var tags = window.Filter.TAGS;
+    for (var i = 0; i < tags.length; i++) {
+      var pool = window.Filter.filterDishes(db, { restrictions: [tags[i]] });
+      if (!pool.length) return '忌口「' + tags[i] + '」没有任何菜可选';
+    }
+    var mild = window.Filter.filterDishes(db, { spice: 'none' });
+    return mild.length >= 30 || '不辣只有 ' + mild.length + ' 道';
+  });
+
+  check('数量上限跟随候选池，没有 100 的固定上限', function () {
+    if (window.Filter.Count.max(303) !== 303) return '303 道时上限为 ' + window.Filter.Count.max(303);
+    if (window.Filter.Count.max(3) !== 4) return '少于 4 道时上限不是 4';
+    return true;
+  });
+
+  check('“全部”得到恰好等于候选池的数量', function () {
+    return window.Filter.Count.value('all', 303) === 303 || '全部不是 303';
+  });
+
+  check('请求超过候选池时报告超出，不静默截断', function () {
+    if (window.Filter.Count.value(500, 303) !== 500) return '500 被改成了 ' + window.Filter.Count.value(500, 303);
+    return window.Filter.Count.isOver(500, 303) === true || '没有识别为超出';
+  });
+
+  check('500 段落点仍然精确', function () {
+    for (var t = 0; t < 200; t++) {
+      var n = 500;
+      var index = Math.floor(Math.random() * n);
+      var seg = Math.PI * 2 / n;
+      var jitter = (Math.random() * 2 - 1) * 0.3 * seg;
+      var from = Math.random() * Math.PI * 2;
+      var to = M.targetRotation(from, index, n, jitter, 5);
+      var landed = M.pointerIndex(to, n);
+      if (landed !== index) return '500 段选了 ' + index + ' 停在 ' + landed;
+    }
+    return true;
+  });
+
+  check('300 道池反复抽取直到耗尽也不重复', function () {
+    var remaining = [];
+    for (var i = 0; i < 300; i++) remaining.push({ id: 'gen-' + i });
+    var seen = {};
+    var count = 0;
+    while (remaining.length) {
+      var at = window.Filter.randomIndex(remaining.length, Math.random);
+      var dish = remaining.splice(at, 1)[0];
+      if (seen[dish.id]) return '重复：' + dish.id;
+      seen[dish.id] = true;
+      count++;
+    }
+    return count === 300 || '只抽到 ' + count + ' 道';
+  });
+
+  check('500 段转盘能完成离屏预渲染', function () {
+    var cv = document.createElement('canvas');
+    cv.style.width = '320px';
+    document.body.appendChild(cv);
+    var w = window.Wheel.create(cv);
+    var list = [];
+    for (var i = 0; i < 500; i++) list.push({ id: 'p' + i, name: '测试菜' + i, shortName: '测试' + (i % 10) });
+    w.setDishes(list);
+    var ok = cv.width > 0 && cv.height > 0;
+    w.destroy();
+    cv.parentNode.removeChild(cv);
+    return ok || '画布没有尺寸';
+  });
+
+  var pass = out.filter(function (r) { return r.pass; }).length;
+  var total = out.length;
+  document.getElementById('summary').innerHTML =
+    '<b>' + pass + ' / ' + total + '</b> 项通过' + (pass === total ? '，一切正常。' : '，有失败项。');
+
+  var ol = document.getElementById('results');
+  out.forEach(function (r) {
+    var li = document.createElement('li');
+    li.className = r.pass ? 'pass' : 'fail';
+    li.innerHTML =
+      '<span class="state">' + (r.pass ? 'PASS' : 'FAIL') + '</span>' +
+      '<span>' + r.name + (r.detail ? '<span class="detail">' + r.detail + '</span>' : '') + '</span>';
+    ol.appendChild(li);
+  });
+})();
+</script>
+</body>
+</html>
